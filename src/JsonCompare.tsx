@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { DiffEditor, Editor } from '@monaco-editor/react';
-import { diff, type Diff } from 'deep-diff';
+import { diff, type Diff } from 'datum-merge';
 
 const JsonCompare = () => {
   const [original, setOriginal] = useState(
@@ -11,7 +11,7 @@ const JsonCompare = () => {
   );
   const [isDiffMode, setIsDiffMode] = useState(false);
   const [diffOutput, setDiffOutput] = useState<
-    Diff<unknown, unknown>[] | undefined
+    readonly Diff<unknown, unknown>[] | undefined
   >([]);
 
   // Format JSON function
@@ -42,7 +42,7 @@ const JsonCompare = () => {
     }
   };
 
-  const renderDiff = (diffs: Diff<unknown, unknown>[] | undefined) => {
+  const renderDiff = (diffs: readonly Diff<unknown, unknown>[] | undefined) => {
     if (!diffs) {
       return 'No differences found.';
     }
@@ -100,6 +100,9 @@ const JsonCompare = () => {
               flexDirection: 'column',
             }}
           >
+            <div style={{ padding: '5px', textAlign: 'center' }}>
+              Original
+            </div>
             <Editor
               height="70%"
               language="json"
@@ -123,8 +126,17 @@ const JsonCompare = () => {
             </div>
           </div>
           <div
-            style={{ border: '1px solid #555', width: '50%', height: '100%' }}
+            style={{
+              border: '1px solid #555',
+              width: '50%',
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
           >
+            <div style={{ padding: '5px', textAlign: 'center' }}>
+              To be compared
+            </div>
             <Editor
               height="100%"
               language="json"
