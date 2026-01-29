@@ -42,6 +42,33 @@ const JsonCompare = () => {
     }
   };
 
+  const renderDiff = (diffs: Diff<unknown, unknown>[] | undefined) => {
+    if (!diffs) {
+      return 'No differences found.';
+    }
+    return diffs
+      .map((d, index) => {
+        const path = d.path ? d.path.join('.') : 'root';
+        switch (d.kind) {
+          case 'N':
+            return `${index + 1}. ADDED: at ${path} - ${JSON.stringify(d.rhs)}`;
+          case 'D':
+            return `${index + 1}. DELETED: at ${path} - ${JSON.stringify(
+              d.lhs,
+            )}`;
+          case 'E':
+            return `${index + 1}. EDITED: at ${path} - from ${JSON.stringify(
+              d.lhs,
+            )} to ${JSON.stringify(d.rhs)}`;
+          case 'A':
+            return `${index + 1}. ARRAY CHANGE: at ${path} - ${d.item.kind}`;
+          default:
+            return `${index + 1}. UNKNOWN CHANGE: ${JSON.stringify(d)}`;
+        }
+      })
+      .join('\n');
+  };
+
   return (
     <div style={{ height: '90vh' }}>
       <div style={{ marginBottom: '10px' }}>
@@ -86,11 +113,13 @@ const JsonCompare = () => {
                 borderTop: '1px solid #555',
                 overflowY: 'auto',
                 padding: '10px',
-                backgroundColor: '#1e1e1e',
+                backgroundColor: '#2a2a2a',
+                color: '#d4d4d4',
+                fontFamily: 'monospace',
               }}
             >
               <h3>Semantic Diff Output</h3>
-              <pre>{JSON.stringify(diffOutput, null, 2)}</pre>
+              <pre>{renderDiff(diffOutput)}</pre>
             </div>
           </div>
           <div
